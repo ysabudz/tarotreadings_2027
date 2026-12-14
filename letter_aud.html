@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Audrey’s 2027 Reading</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐈</text></svg>"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap"
+    />
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg: #1f2a44;
+        --ink: #eef3fb;
+        --gold: #ffe08a;
+        --pink: #f2b5c4;
+        --card: #2c3b5e;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Fredoka", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        background-image:
+          radial-gradient(
+            circle at 10% 15%,
+            #ffffff12 0 16px,
+            transparent 17px
+          ),
+          radial-gradient(
+            circle at 88% 40%,
+            #f2b5c41c 0 24px,
+            transparent 25px
+          ),
+          radial-gradient(circle at 20% 85%, #ffe08a14 0 20px, transparent 21px);
+      }
+      main {
+        position: relative;
+        z-index: 1;
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+        text-align: center;
+      }
+      #paws {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .paw {
+        position: absolute;
+        width: 32px;
+        height: 32px;
+        margin: -16px 0 0 -16px;
+        opacity: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f2b5c4'%3E%3Cpath d='M12 12.4c-2.3 0-5.2 2.9-5.2 5.4 0 1.8 1.4 2.7 2.8 2.7.9 0 1.6-.4 2.4-.4s1.5.4 2.4.4c1.4 0 2.8-.9 2.8-2.7 0-2.5-2.9-5.4-5.2-5.4z'/%3E%3Ccircle cx='6.2' cy='10.6' r='2.4'/%3E%3Ccircle cx='9.9' cy='5.8' r='2.5'/%3E%3Ccircle cx='14.1' cy='5.8' r='2.5'/%3E%3Ccircle cx='17.8' cy='10.6' r='2.4'/%3E%3C/svg%3E")
+          center/contain no-repeat;
+        animation: step 9s ease-in-out infinite;
+      }
+      @keyframes step {
+        0% {
+          opacity: 0;
+        }
+        8% {
+          opacity: 0.3;
+        }
+        35% {
+          opacity: 0.3;
+        }
+        50%,
+        100% {
+          opacity: 0;
+        }
+      }
+      h1 {
+        font-size: clamp(1.9rem, 6vw, 3rem);
+        margin: 0.5em 0 0.1em;
+      }
+      .sub {
+        margin: 0 auto 1em;
+        opacity: 0.85;
+        max-width: 46ch;
+        line-height: 1.5;
+      }
+      #stage {
+        position: relative;
+        margin: 0 auto;
+      }
+      #board {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px 2.5vw;
+        max-width: 760px;
+        margin: 0 auto;
+        align-items: start;
+      }
+      .sl:nth-child(5) {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .ph {
+        display: block;
+        margin-top: 26px;
+        aspect-ratio: 2/3.2;
+        border: 2px dashed transparent;
+        border-radius: 14px;
+        transition: border-color 0.8s;
+      }
+      #stage.dealt .ph {
+        border-color: #f2b5c455;
+      }
+      .card {
+        position: absolute;
+        left: 0;
+        top: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        font: inherit;
+        color: inherit;
+        perspective: 700px;
+        cursor: default;
+        will-change: transform;
+      }
+      .card.go {
+        transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .card.live,
+      .card.pile {
+        cursor: pointer;
+      }
+      .card.pile .back {
+        animation: glow 2.2s ease-in-out infinite;
+      }
+      @keyframes glow {
+        50% {
+          box-shadow: 0 0 18px #ffe08a66;
+        }
+      }
+      .tag {
+        position: absolute;
+        left: -4px;
+        right: -4px;
+        top: -25px;
+        font-weight: 600;
+        font-size: clamp(0.68rem, 2.4vw, 0.9rem);
+        color: var(--pink);
+        opacity: 0;
+        transition: opacity 0.6s;
+        white-space: nowrap;
+      }
+      #stage.dealt .tag {
+        opacity: 1;
+      }
+      .inner {
+        position: absolute;
+        inset: 0;
+        transition: transform 0.7s;
+        transform-style: preserve-3d;
+      }
+      .card.on .inner {
+        transform: rotateY(180deg);
+      }
+      .back,
+      .face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        border-radius: 14px;
+        border: 2px solid var(--pink);
+        background: var(--card);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 6px;
+      }
+      .back::before {
+        content: "";
+        width: 72%;
+        aspect-ratio: 1;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60' fill='none' stroke='%23f2b5c4' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M9 28L12 6L26 15M51 28L48 6L34 15'/%3E%3Cellipse cx='30' cy='34' rx='21' ry='18'/%3E%3Cpath d='M20 28v8M40 28v8' stroke='%23ffe08a' stroke-width='4'/%3E%3Cpath d='M27 40h6l-3 3zM30 43v3M2 36l12 2M2 44l12-3M58 36l-12 2M58 44l-12-3'/%3E%3C/svg%3E")
+          center/contain no-repeat;
+      }
+      .back::after {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 1px solid #ffe08a55;
+        border-radius: 9px;
+      }
+      .face {
+        transform: rotateY(180deg);
+        border-color: var(--gold);
+      }
+      .face .in {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+        height: 100%;
+        justify-content: center;
+      }
+      .face.rev .in {
+        transform: rotate(180deg);
+      }
+      .face img {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+      .face b {
+        font-size: clamp(0.7rem, 2.6vw, 0.95rem);
+        line-height: 1.2;
+      }
+      .face i {
+        font-style: normal;
+        font-size: 0.7rem;
+        opacity: 0.75;
+      }
+      .panel {
+        grid-column: 2/5;
+        grid-row: 2;
+        margin-top: 26px;
+        text-align: left;
+        background: #ffffff0d;
+        border-left: 4px solid var(--pink);
+        border-radius: 0 12px 12px 0;
+        padding: 12px 16px;
+        opacity: 0;
+        transition: opacity 0.6s;
+      }
+      #stage.dealt .panel {
+        opacity: 1;
+      }
+      .panel h2 {
+        margin: 0 0 2px;
+        font-size: clamp(1rem, 3.4vw, 1.25rem);
+      }
+      .panel .q {
+        margin: 0 0 8px;
+        opacity: 0.7;
+        font-size: 0.85rem;
+      }
+      .panel p {
+        margin: 0;
+        line-height: 1.55;
+        font-size: clamp(0.85rem, 2.8vw, 1rem);
+      }
+      .catrow {
+        max-width: 760px;
+        margin: 8px auto 0;
+        display: flex;
+        justify-content: flex-end;
+      }
+      .catwrap {
+        position: relative;
+        width: 120px;
+        cursor: pointer;
+      }
+      .catwrap svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .bub {
+        position: absolute;
+        right: 0;
+        bottom: 92%;
+        z-index: 20;
+        width: max-content;
+        max-width: min(230px, 62vw);
+        text-align: center;
+        background: var(--pink);
+        color: #1f2a44;
+        font-weight: 600;
+        font-size: 0.85rem;
+        line-height: 1.35;
+        border-radius: 14px;
+        padding: 8px 12px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+      }
+      .panel .say {
+        margin-top: 10px;
+        font-weight: 600;
+        color: var(--gold);
+      }
+      .bub.show {
+        opacity: 1;
+      }
+      .tail {
+        transform-box: view-box;
+        transform-origin: 88px 102px;
+        animation: swish 2.6s ease-in-out infinite;
+      }
+      @keyframes swish {
+        50% {
+          transform: rotate(-16deg);
+        }
+      }
+      .eye {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink 5s infinite;
+      }
+      @keyframes blink {
+        0%,
+        93%,
+        100% {
+          transform: scaleY(1);
+        }
+        96% {
+          transform: scaleY(0.1);
+        }
+      }
+      .bar {
+        margin: 20px 0 0;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .bar[hidden] {
+        display: none;
+      }
+      .bar button {
+        font: inherit;
+        font-weight: 600;
+        color: #1f2a44;
+        background: var(--gold);
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 22px;
+        cursor: pointer;
+      }
+      .bar button.alt {
+        background: none;
+        color: var(--ink);
+        border: 2px solid var(--pink);
+      }
+      .bar button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:focus-visible,
+      .catwrap:focus-visible {
+        outline: 3px solid var(--pink);
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card.go,
+        .inner {
+          transition: none;
+        }
+        .tail,
+        .eye,
+        .card.pile .back {
+          animation: none;
+        }
+        .paw {
+          animation: none;
+          opacity: 0.1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="paws" aria-hidden="true"></div>
+    <main>
+      <h1>Audrey’s 2027 Reading 🐈</h1>
+      <p class="sub" id="sub">
+        A reading for you, Audrey! Tap the deck to shuffle.
+      </p>
+      <div id="stage">
+        <div id="board">
+          <div class="sl"><span class="ph"></span></div>
+          <div class="sl"><span class="ph"></span></div>
+          <div class="sl"><span class="ph"></span></div>
+          <div class="sl"><span class="ph"></span></div>
+          <div class="sl"><span class="ph"></span></div>
+          <div class="panel" id="panel" aria-live="polite">
+            <p>Your five cards are down. Tap one to turn it over.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bar" id="bar" hidden>
+        <button id="all">Reveal my whole reading ✨</button>
+      </div>
+      <div class="catrow">
+        <div
+          class="catwrap"
+          id="cat"
+          role="button"
+          tabindex="0"
+          aria-label="Pet the cat"
+        >
+          <span class="bub" id="bub" aria-live="polite"></span>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <path
+              class="tail"
+              d="M86 104C116 104 118 72 104 62"
+              fill="none"
+              stroke="#0d1220"
+              stroke-width="9"
+              stroke-linecap="round"
+            />
+            <path
+              d="M38 110C28 80 40 62 60 62C80 62 92 80 82 110Z"
+              fill="#0d1220"
+              stroke="#6f7fa8"
+              stroke-width="1.5"
+            />
+            <path
+              d="M43 37L43 14L58 28ZM77 37L77 14L62 28Z"
+              fill="#0d1220"
+              stroke="#6f7fa8"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+            <path d="M46 30L46 20L53 27ZM74 30L74 20L67 27Z" fill="#f2b5c4" />
+            <circle
+              cx="60"
+              cy="48"
+              r="20"
+              fill="#0d1220"
+              stroke="#6f7fa8"
+              stroke-width="1.5"
+            />
+            <g class="eye">
+              <ellipse cx="52" cy="47" rx="4.5" ry="5.5" fill="#ffe08a" />
+              <ellipse cx="52" cy="47" rx="1.2" ry="4.5" fill="#0d1220" />
+            </g>
+            <g class="eye">
+              <ellipse cx="68" cy="47" rx="4.5" ry="5.5" fill="#ffe08a" />
+              <ellipse cx="68" cy="47" rx="1.2" ry="4.5" fill="#0d1220" />
+            </g>
+            <path d="M57.5 55h5l-2.5 3z" fill="#f2b5c4" />
+            <path
+              d="M40 54l-11-2M40 58l-11 3M80 54l11-2M80 58l11 3"
+              stroke="#8fa0c8"
+              stroke-width="1"
+              stroke-linecap="round"
+            />
+            <ellipse
+              cx="50"
+              cy="110"
+              rx="9"
+              ry="5"
+              fill="#0d1220"
+              stroke="#6f7fa8"
+              stroke-width="1.5"
+            />
+            <ellipse
+              cx="70"
+              cy="110"
+              rx="9"
+              ry="5"
+              fill="#0d1220"
+              stroke="#6f7fa8"
+              stroke-width="1.5"
+            />
+          </svg>
+        </div>
+      </div>
+    </main>
+    <script>
+      const POS = [
+        ["The Self", "What energy are they bringing into this new chapter?"],
+        ["The Strength", "What quality should they recognize in themselves?"],
+        ["The Challenge", "What might they need to approach differently?"],
+        ["The Opportunity", "What could they be more open to?"],
+        ["The Advice", "A message to carry into the coming year."],
+      ];
+      /* [name, suit, reversed(1/0), default meaning, your own note, image path or data URI] */
+      const CARDS = [
+        [
+          "3 of Swords",
+          "Swords",
+          1,
+          "You’re walking into this chapter with a heart that has been through something and is finally, slowly unclenching. The 3 of Swords reversed isn’t the pain coming back. It’s the pain being released: old grief you’ve stopped rehearsing, a wound ready to become a scar. Your energy this year is quiet relief, the lightness that comes when you stop defending an old hurt. Let that softness count. It isn’t weakness, it’s what makes room.",
+          "",
+          "cards_aud/3ofswords.jpeg",
+        ],
+        [
+          "Page of Swords",
+          "Swords",
+          1,
+          "Your mind is your sharpest tool, and you’re learning its edge. Reversed, the Page of Swords can mean scattered words and restless thoughts, but here, as your strength, it points to what you’re turning that restlessness into: discernment. A curious, questioning Aquarius mind that’s learning to aim, to choose which idea is worth following and when to say it out loud. Trust your thinking, and trust your pauses too.",
+          "",
+          "cards_aud/pageofswords.jpeg",
+        ],
+        [
+          "Death",
+          "Major Arcana",
+          0,
+          "Death is the least literal card in the deck. It asks what you’re still holding that has already ended: a role, an old version of yourself, a hope that’s past its season. The challenge isn’t the ending, it’s the clinging. Approach it differently by letting go on purpose, instead of waiting for it to be pulled from your hands. Grief and relief often arrive together here. Mourn what was, then let the space it leaves be real space.",
+          "",
+          "cards_aud/death.jpeg",
+        ],
+        [
+          "Page of Pentacles",
+          "Pentacles",
+          0,
+          "A student’s card: patient, practical, curious about how things actually work. Be open to being a beginner again, a new skill, habit or project you build one steady step at a time. With Death clearing the ground right before it, this feels like the seed after the clearing. You don’t need the whole plan. You only need to plant one thing and tend to it, because something humble now can grow into something sturdy.",
+          "",
+          "cards_aud/pageofpentacles.jpeg",
+        ],
+        [
+          "2 of Wands",
+          "Wands",
+          1,
+          "You’re holding the whole world in your hands and haven’t chosen a direction yet. Reversed, the 2 of Wands is the fear of leaving the castle, staying in the planning stage and doubting that the horizon is meant for you. The message is to stop waiting for certainty. You’ve softened old grief, learned your mind, cleared an old chapter and found somewhere to start. Choose a direction and take one real step. The path clears as you walk it.",
+          "",
+          "cards_aud/2ofwands.jpg",
+          "Your comfort zone is where you rest, not where you live.",
+        ],
+      ];
+      const $ = (id) => document.getElementById(id),
+        st = $("stage"),
+        panel = $("panel"),
+        allB = $("all"),
+        bar = $("bar");
+      const esc = (s) =>
+        s.replace(
+          /[&<>]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c],
+        );
+      const phs = [
+        ...document.querySelectorAll(".ph"),
+      ]; /* 4 top slots + 1 featured slot (bottom left) */
+      let state = "idle",
+        sel = 4,
+        cards = [];
+      CARDS.forEach((c, i) => {
+        const b = document.createElement("button");
+        b.className = "card";
+        b.setAttribute("aria-label", POS[i][0] + " card");
+        const img = c[5] ? `<img src="${c[5]}" alt="${esc(c[0])}">` : "";
+        b.innerHTML = `<span class="tag">${POS[i][0]}</span><span class="inner"><span class="back"></span><span class="face${c[2] ? " rev" : ""}"><span class="in">${img}<b>${esc(c[0])}</b><i>${c[1]} · ${c[2] ? "Reversed" : "Upright"}</i></span></span></span>`;
+        b.onclick = () => {
+          if (state === "idle") shuffle();
+          else if (state === "dealt") pick(i);
+        };
+        st.appendChild(b);
+        cards.push(b);
+      });
+      const R = (el) => {
+        const a = el.getBoundingClientRect(),
+          b = st.getBoundingClientRect();
+        return {
+          x: a.left - b.left,
+          y: a.top - b.top,
+          w: a.width,
+          h: a.height,
+        };
+      };
+      const T = (r, rot = 0) =>
+        `translate(${r.x}px,${r.y}px) rotate(${rot}deg)`;
+      const size = (c, r) => {
+        c.style.width = r.w + "px";
+        c.style.height = r.h + "px";
+      };
+      function deckRect() {
+        const s = R(phs[0]),
+          W = st.clientWidth,
+          H = st.clientHeight;
+        return { x: (W - s.w) / 2, y: (H - s.h) / 2, w: s.w, h: s.h };
+      }
+      /* each card keeps its own slot */
+      function slotOf(i) {
+        return i;
+      }
+      function toDeck() {
+        const d = deckRect();
+        cards.forEach((c, i) => {
+          c.classList.remove("go", "on", "live");
+          c.classList.toggle("pile", state === "idle");
+          size(c, d);
+          c.style.transitionDelay = "0ms";
+          c.style.transform = T(d, (i - 2) * 1.5);
+          c.style.zIndex = i;
+        });
+      }
+      function arrange(anim, stagger) {
+        cards.forEach((c, i) => {
+          const r = R(phs[slotOf(i)]);
+          size(c, r);
+          c.classList.toggle("go", anim);
+          c.style.transitionDelay = stagger ? i * 140 + "ms" : "0ms";
+          c.style.transform = T(r);
+          c.style.zIndex = i === sel ? 8 : i;
+        });
+      }
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      async function shuffle() {
+        if (state === "shuffling") return;
+        state = "shuffling";
+        sel = 4;
+        st.classList.remove("dealt");
+        bar.hidden = true;
+        toDeck();
+        await wait(60);
+        const d = deckRect(),
+          calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+        if (!calm) {
+          const anims = cards.map((c, i) => {
+            const s = i % 2 ? 1 : -1,
+              dx = s * d.w * 0.75;
+            return c.animate(
+              [
+                { transform: T(d, (i - 2) * 1.5) },
+                {
+                  transform: T({ ...d, x: d.x + dx, y: d.y - 14 }, s * 14),
+                  offset: 0.3,
+                },
+                {
+                  transform: T({ ...d, x: d.x - dx * 0.4, y: d.y + 8 }, -s * 8),
+                  offset: 0.65,
+                },
+                { transform: T(d, (i - 2) * 1.5) },
+              ],
+              {
+                duration: 1100,
+                delay: i * 70,
+                iterations: 2,
+                easing: "ease-in-out",
+              },
+            ).finished;
+          });
+          await Promise.all(anims);
+        } else await wait(300);
+        await wait(150);
+        st.classList.add("dealt");
+        arrange(true, true);
+        await wait(1300 + cards.length * 140);
+        cards.forEach((c) => {
+          c.style.transitionDelay = "0ms";
+          c.classList.add("live");
+        });
+        state = "dealt";
+        bar.hidden = false;
+        panel.innerHTML =
+          "<p>Your five cards are down. Tap one to turn it over.</p>";
+      }
+      function show(i) {
+        const c = CARDS[i];
+        panel.innerHTML = `<h2>${POS[i][0]}: ${esc(c[0])} (${c[2] ? "reversed" : "upright"})</h2><p class="q">${POS[i][1]}</p><p>${esc(c[4] || c[3])}</p>${c[6] ? `<p class="say">${esc(c[6])}</p>` : ""}`;
+      }
+      function pick(i) {
+        sel = i;
+        cards[i].classList.add("on");
+        show(i);
+      }
+
+      allB.onclick = () => {
+        if (state === "dealt") {
+          cards.forEach((c) => c.classList.add("on"));
+          show(sel);
+        }
+      };
+      const cat = $("cat"),
+        bub = $("bub");
+      let bt;
+      const SAY = [
+        "Don’t stress. Healing can take nine lives, and you’ve got time.",
+        "Everything will be okay someday. Today you’re allowed to just nap.",
+        "Not every thought needs saying out loud. Purr on it first.",
+        "Endings aren’t the end. It’s just the cat stretching before a new nap.",
+        "Start small. Every big cat was a kitten once.",
+        "You don’t need the whole plan. One little pounce is enough.",
+        "That old hurt is letting go. You can, too.",
+        "Take the leap. You always land on your feet.",
+        "Your mind is sharp. Be gentle with it.",
+        "You’re allowed to leave the cozy spot and see what’s out there.",
+      ];
+      let last = -1;
+      function meow() {
+        let k;
+        do {
+          k = Math.floor(Math.random() * SAY.length);
+        } while (k === last);
+        last = k;
+        bub.textContent = SAY[k];
+        bub.classList.add("show");
+        clearTimeout(bt);
+        bt = setTimeout(() => bub.classList.remove("show"), 4500);
+      }
+      cat.onclick = meow;
+      cat.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          meow();
+        }
+      };
+      addEventListener("resize", () => {
+        if (state === "dealt") arrange(false, false);
+        else if (state === "idle") toDeck();
+      });
+      const pawsEl = $("paws");
+      function paws() {
+        pawsEl.innerHTML = "";
+        const W = innerWidth,
+          H = innerHeight;
+        const trails = [
+          [0.08, 1.02, -62],
+          [0.92, 1.0, -118],
+          [0.5, 1.05, -80],
+          [-0.02, 0.45, -20],
+        ];
+        trails.forEach((tr, t) => {
+          const a = (tr[2] * Math.PI) / 180,
+            dx = Math.cos(a),
+            dy = Math.sin(a);
+          for (let s = 0; s < 11; s++) {
+            const side = s % 2 ? 1 : -1,
+              g = s * 58,
+              x = tr[0] * W + dx * g - dy * side * 11,
+              y = tr[1] * H + dy * g + dx * side * 11;
+            const p = document.createElement("span");
+            p.className = "paw";
+            p.style.cssText = `left:${x}px;top:${y}px;transform:rotate(${tr[2] + 90}deg);animation-delay:${t * 2.2 + s * 0.65}s`;
+            pawsEl.appendChild(p);
+          }
+        });
+      }
+      paws();
+      let rt;
+      addEventListener("resize", () => {
+        clearTimeout(rt);
+        rt = setTimeout(paws, 250);
+      });
+      requestAnimationFrame(toDeck);
+    </script>
+  </body>
+</html>
